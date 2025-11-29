@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mis Posts</title>
+</head>
+<body>
+    <header>
+        <a href="{% url 'home' %}">← Volver al Home</a>
+    </header>
+
+    <main>
+        <h1>Mis Posts</h1>
+
+        {% if messages %}
+            <div>
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <a href="{% url 'post_create' %}">Crear Nuevo Post</a>
+
+        {% for post in posts %}
+            <article>
+                <h3><a href="{% url 'post_detail' post.pk %}">{{ post.title }}</a></h3>
+                <p>{{ post.created_at }}</p>
+                <p>{{ post.content|truncatewords:20 }}</p>
+                <p>Likes: {{ post.likes.count }} | Comentarios: {{ post.comments.count }}</p>
+                <div>
+                    <a href="{% url 'post_edit' post.pk %}">Editar</a>
+                    <a href="{% url 'post_delete' post.pk %}">Borrar</a>
+                </div>
+            </article>
+            <hr>
+        {% empty %}
+            <p>No has creado ningún post aún.</p>
+        {% endfor %}
+    </main>
+</body>
+</html>

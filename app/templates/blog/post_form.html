@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ title }}</title>
+</head>
+<body>
+    <header>
+        <a href="{% url 'home' %}">← Volver al Home</a>
+    </header>
+
+    <main>
+        <h1>{{ title }}</h1>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Guardar</button>
+            <a href="{% url 'home' %}">Cancelar</a>
+        </form>
+    </main>
+</body>
+</html>

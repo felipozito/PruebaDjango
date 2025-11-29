@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ post.title }}</title>
+</head>
+<body>
+    <header>
+        <a href="{% url 'home' %}">← Volver al Home</a>
+    </header>
+
+    <main>
+        {% if messages %}
+            <div>
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <article>
+            <h1>{{ post.title }}</h1>
+            <p>Por: {{ post.author.username }} | {{ post.created_at }}</p>
+            
+            {% if post.image %}
+                <img src="{{ post.image.url }}" alt="{{ post.title }}" width="300">
+            {% endif %}
+            
+            <p>{{ post.content|linebreaks }}</p>
+
+            <!-- Likes -->
+            <div>
+                {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'like_post' post.pk %}">
+                        {% csrf_token %}
+                        <button type="submit">
+                            {% if user_liked %}
+                                like
+                            {% else %}
+                                dislike
+                            {% endif %}
+                        </button>
+                    </form>
+                    {% else %}
+                        <span >dislike</span>
+                    {% endif %}
+                    <span>{{ post.total_likes }}</span>
+            </div>
+
+            <!-- Editar/Borrar (solo autor) -->
+            {% if user == post.author %}
+                <div>
+                    <a href="{% url 'post_edit' post.pk %}">Editar</a>
+                    <a href="{% url 'post_delete' post.pk %}">Borrar</a>
+                </div>
+            {% endif %}
+        </article>
+
+        <!-- Comentarios -->
+        <section>
+            <h3>Comentarios ({{ comments.count }})</h3>
+            
+            {% for comment in comments %}
+        
+                <strong>{{ comment.author.username }}</strong>
+                <span>{{ comment.created_at }}</span>
+                <p>{{ comment.content|linebreaks }}</p>
+             
+                <hr>
+            {% empty %}
+                <p>No hay comentarios aún.</p>
+            {% endfor %}
+
+            <!-- Formulario de comentarios -->
+           Comentarios ({{ comments.count }})
+            
+            {% if user.is_authenticated %}
+      
+            <h5 class="card-title">Agregar Comentario</h5>
+            <form method="post" action="{% url 'add_comment' post.pk %}">
+                {% csrf_token %}
+                {{ form.content }}
+                <button type="submit" class="btn btn-primary mt-2">Comentar</button>
+            </form>
+         
+            {% else %}
+            <a href="{% url 'login' %}">Inicia sesión</a> para comentar.
+            {% endif %}
+            
+        </section>
+    </main>
+</body>
+</html>
